@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.princesv.learnkotlinflows.ui.theme.LearnKotlinFlowsTheme
 import com.princesv.learnkotlinflows.ui.theme.flows.consumer1
+import com.princesv.learnkotlinflows.ui.theme.flows.userFlowConsumer
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,6 +29,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        consumer1()
+        userFlowConsumer()
     }
 }
 

@@ -1,11 +1,13 @@
 package com.princesv.learnkotlinflows.ui.theme.flows
 
 import android.util.Log
+import android.util.TimeUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.forEach
 import kotlinx.coroutines.launch
 import kotlin.math.log
+import kotlin.time.TimeSource
 
 /**
  * - Flows are cold streams. Whether the producer will produce data or not depends on if there is a
@@ -39,5 +41,25 @@ fun userFlowConsumer() {
 2026-04-25 22:18:56.796 12258-12258 Values emi... usersFlow com.princesv.learnkotlinflows        D  User: 1
 2026-04-25 22:18:57.799 12258-12258 Values emi... usersFlow com.princesv.learnkotlinflows        D  User: 2
 2026-04-25 22:18:58.803 12258-12258 Values emi... usersFlow com.princesv.learnkotlinflows        D  User: 3
+     */
+}
+
+//<<------------------Pure JVM producer---------------------------------------------------------->>
+
+/**
+ * - A pure JVM environment can not use Log.d() as its an android API. Also Dispatchers.Main is
+ * an android components so cant be used either.
+ */
+
+suspend fun jvmUserFlowConsumer() {
+    usersFlow().collect {
+        println("Values emitted by usersFlow : " + it)
+    }
+    /* Output- (Generated at 1 second interval)
+Values emitted by usersFlow: User: 1
+Values emitted by usersFlow: User: 2
+Values emitted by usersFlow: User: 3
+
+Process finished with exit code 0
      */
 }

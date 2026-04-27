@@ -1,12 +1,17 @@
 package com.princesv.learnkotlinflows.ui.theme.flowbuilders
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import java.lang.Thread.sleep
 
 /**
  *  Flow builders define different ways in which we can create a flow based on our use case.
@@ -34,7 +39,7 @@ val flowDefaultBuilder = flow {
  * - flowOf(1,fetchAsyncResult(),2) ❌ NOT ALLOWED
  */
 
-val flowOfExampleFlow = flowOf(4,5,6)
+val flowOfExampleFlow = flowOf(4, 5, 6)
 
 /**
  *  <<3>> asFlow()
@@ -43,7 +48,7 @@ val flowOfExampleFlow = flowOf(4,5,6)
  *  - Used to emit values of a collection or array as stream of data.
  */
 
-val asFlowExampleFlow = listOf(7,8,9).asFlow()
+val asFlowExampleFlow = listOf(7, 8, 9).asFlow()
 
 /**
  * <<4>> channelFlow()
@@ -67,9 +72,9 @@ val channelFlowExampleFlow = channelFlow {
         send("3")
     }
     /**
-    *Launching a separate CoroutineScope might now work because that would be an independent scope
-    *and not a child of ChannelFlow hence channelFlow will not wait for independent coroutines to
-    *finish execution.
+     *Launching a separate CoroutineScope might now work because that would be an independent scope
+     *and not a child of ChannelFlow hence channelFlow will not wait for independent coroutines to
+     *finish execution.
      **/
     launch(Dispatchers.IO) {
         send("a")
@@ -79,5 +84,84 @@ val channelFlowExampleFlow = channelFlow {
         send("c")
     }
     /*Expected- 1, a, 2, b, 3, c */
+}
+
+/**
+ * <<5>> callbackFlow {}
+ * - Lets see what exact type of cases this flow helps us implement with ease.
+ * - Typical callback-based API looks like this:
+ *
+ * interval locationListener{
+ *   fun onLocationUpdate(lat:Double, lng:Double)
+ * }
+ *
+ * and is used like-
+ *
+ * locationManager.registerListener(listener)
+ *
+ * - This API pushes data whenever it updates. We don't control when it emits. This is against
+ * the conventional flow patterns where we request data process and data is emitted by flow as and when
+ * our request is successful. In this case the locationManager decides when to emit new data.
+ *
+ * - Above mechanism used to be implemented without flows but the approach had limitations. We
+ * must manually manage registering listener, removing listener, thread safety, lifecycle clean up.
+ * Flows come with a concept of callBack flows where we can convert call back based listener pattern
+ * api values into stream of data much conveniently and handling all above mentioned limitations.
+ *
+ * - External system ──> callback ──> trySend() ──> Flow ──> collect()
+ *
+ * - If we cancel the coroutine that collects the values, the producers 'awaitClose' runs and clean up
+ * happens, listener is removed and hence no leaks.
+ *
+ * - flow {} → I produce values
+ * channelFlow {} → multiple coroutines produce values
+ * callbackFlow {} → external system produces values
+ */
+
+class FakeLocationManager(){
+    var listener: ((Int) -> Unit) ?= null
+
+    fun observeLocationChange(listener: ((Int) -> Unit)){
+        this.listener = listener
+        CoroutineScope(Dispatchers.IO).launch {
+            for(i in 1..5){
+                delay(1000)
+                listener(i)
+            }
+        }
+    }
+
+    fun stop(){
+        listener = null
+    }
+}
+
+fun callBackFlowExampleFlow(): Flow<Int> = callbackFlow {
+    val manager = FakeLocationManager()
+    manager.observeLocationChange {
+        trySend(it)
+        /**
+         * - 'trySend' is not a suspend function where as flow's 'send' is. Because callbacks are
+         * non suspend in nature. Adding coroutine and using send can lead to race conditions and
+         * extra overhead.
+         * - Benefits:
+         * ✅ Non-blocking
+         * ✅ Thread-safe
+         * ✅ Works from ANY thread
+         * ✅ No coroutine needed
+         *
+         * - trySend() is used because callbacks must be non-blocking, thread-safe, and immediate.
+         *
+         * - Can we check if try send was successful?
+         * Yes!
+         *  val result = trySend(value)
+         *  if (result.isFailure) {
+         *     // handle drop / retry / log
+         * }
+         */
+    }
+    awaitClose {
+        manager.stop()
+    }
 }
 

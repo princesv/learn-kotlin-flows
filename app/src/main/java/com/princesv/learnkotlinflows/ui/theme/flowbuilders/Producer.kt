@@ -5,9 +5,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -164,4 +166,40 @@ fun callBackFlowExampleFlow(): Flow<Int> = callbackFlow {
         manager.stop()
     }
 }
+
+/**
+ * <<6>> EmptyFlow {}
+ * - A flow that emit nothing. Useful in deal with real projects edge cases gracefully that expects
+ * a flow but there is no data supposed to be emitted.
+ *
+ * - Example:
+ * fun getUserFlow(isLoggedIn: Boolean): Flow<User> {
+ *     return if (isLoggedIn) {
+ *         userRepository.userFlow()
+ *     } else {
+ *         emptyFlow()
+ *     }
+ * }
+ *
+ * - null = absence of Flow
+ * emptyFlow() = a real Flow with zero emissions. This distinction matters a LOT in reactive systems.
+ */
+
+val emptyFlowExampleFlow = emptyFlow<Int>()
+
+/**
+ * <<7>> Mutable state flow {}
+ * - Hot Flow. Why? It holds one single state value at all point of time. Independent of any collector.
+ * It will still hold its value even if there is no collector observing it.
+ * - val counter = MutableStateFlow(0). It always has:
+ * A current value
+ * Latest state
+ * Replay of latest state to new collectors. Whenever collector starts collecting its value. It
+ * immediately receives its latest value.
+ * - It requires an initial value.
+ * - Duplicate values are ignored. if assigned same value, second emission may not trigger collectors.
+ * because state didn't change.
+ */
+
+val mutableStateFlowExampleFlow = MutableStateFlow(0)
 

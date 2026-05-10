@@ -5,8 +5,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -202,4 +204,37 @@ val emptyFlowExampleFlow = emptyFlow<Int>()
  */
 
 val mutableStateFlowExampleFlow = MutableStateFlow(0)
+
+/**
+ * <<8>> MutableSharedFlow {}
+ * - It is a broadcast event stream. Unlike MutableStateFlow, it does not need an initial value,
+ * no single 'current state', not used for state but for events.
+ * - ⚡ Key difference from StateFlow
+ * Feature	              |StateFlow	      |SharedFlow
+ * Holds latest state     |✅ Yes	          |❌ Optional
+ * Requires initial value |✅ Yes	          |❌ No
+ * Emits duplicates	      |❌ Usually ignored |✅ Yes
+ * Best for	              |State	          |Events
+ *
+ * - Why MutableStateFlow are bad for events?
+ *   > val toastFlow = MutableStateFlow("Saved!")
+ *   > Rotate screen
+ *   > Now collector starts
+ *   > Toast shows again
+ *   > Why? Because StateFlow replays latest state.
+ * - How MutableSharedFlow solves this problem?
+ *   >Event emitted once
+ *   >No replay unless configured
+ * -Perfect for:
+ *   >Toasts
+ *   >Navigation
+ *   >Snackbar
+ *   >One-time events
+ *  - StateFlow is basically:
+ *    SharedFlow(replay = 1) + Events emitted even if the new value is a duplicate of previously
+ *    emitted value. In MutableStateFlow duplicate values are ignored because its effectively same
+ *    state but here they are treated as individual independent events. (State vs event)
+ */
+val _mutableSharedFlowExampleFlow = MutableSharedFlow<Int>()
+val mutableSharedFlowExampleFlow = _mutableSharedFlowExampleFlow.asSharedFlow()
 

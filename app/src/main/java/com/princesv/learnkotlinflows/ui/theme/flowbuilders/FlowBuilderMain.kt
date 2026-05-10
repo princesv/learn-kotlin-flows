@@ -95,4 +95,20 @@ channelFlowExampleFlow: c
     delay(3000)
     // also If I don't cancel job2, program runs indefinitely to collect values.
     job2.cancel()
+
+    //<----MutableSharedFlow----------------------------------------------------------------------->
+    /*
+    We launch collector on a separate independent coroutine so collector is registered and main is
+    freed so delay(3000) is executed followed by emit statement. if collecting on main thread then
+    it is blocked until value is emitted (take(1) needed in that case) and there would be no way to
+    emit  in that case after initializing collector.
+     */
+    launch {
+        mutableSharedFlowExampleFlow.collect {
+            println("mutableSharedFlowExampleFlow: $it")
+        }
+    }
+    delay(3000)
+    _mutableSharedFlowExampleFlow.emit(5)
+    //<----MutableSharedFlow----------------------------------------------------------------------->
 }

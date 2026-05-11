@@ -1,7 +1,5 @@
-package com.princesv.learnkotlinflows.ui.theme.flowbuilders
+package com.princesv.learnkotlinflows.flowbuilders
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch

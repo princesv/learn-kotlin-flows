@@ -12,8 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.princesv.learnkotlinflows.ui.theme.LearnKotlinFlowsTheme
-import com.princesv.learnkotlinflows.ui.theme.flows.consumer1
-import com.princesv.learnkotlinflows.ui.theme.flows.userFlowConsumer
+import com.princesv.learnkotlinflows.flows.consumer1
+import com.princesv.learnkotlinflows.flows.userFlowConsumer
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

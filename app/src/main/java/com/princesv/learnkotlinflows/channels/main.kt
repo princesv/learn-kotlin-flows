@@ -1,4 +1,4 @@
-package com.princesv.learnkotlinflows.ui.theme.channels
+package com.princesv.learnkotlinflows.channels
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay

@@ -1,4 +1,4 @@
-package com.princesv.learnkotlinflows.ui.theme.flows
+package com.princesv.learnkotlinflows.flows
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

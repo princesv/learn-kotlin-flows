@@ -1,4 +1,4 @@
-package com.princesv.learnkotlinflows.ui.theme.flowbuilders
+package com.princesv.learnkotlinflows.flowbuilders
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import java.lang.Thread.sleep
 
 /**
  *  Flow builders define different ways in which we can create a flow based on our use case.

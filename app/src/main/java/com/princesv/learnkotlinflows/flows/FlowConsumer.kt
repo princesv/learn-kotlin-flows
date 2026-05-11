@@ -1,13 +1,9 @@
-package com.princesv.learnkotlinflows.ui.theme.flows
+package com.princesv.learnkotlinflows.flows
 
 import android.util.Log
-import android.util.TimeUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.forEach
 import kotlinx.coroutines.launch
-import kotlin.math.log
-import kotlin.time.TimeSource
 
 /**
  * - Flows are cold streams. Whether the producer will produce data or not depends on if there is a
